@@ -36,12 +36,23 @@ bool validWord(const string &word, const std::set<std::string> &dict) {
 }
 
 void getWords(std::string &in, std::string &floating, const std::set<std::string> &dict, std::set<std::string> &result, size_t modifyingLoc) {
-  if (floating.size() == 0 && validWord(in, dict) && (modifyingLoc == in.size() - 1 || modifyingLoc == in.size())) {
-    result.insert(in);
-    return;
-  } else if (modifyingLoc == in.size() || (in.size() - modifyingLoc) < floating.size()) { // return if out of bounds or floating string size is greater than remaining string size
+
+  if ((in.size() - modifyingLoc) < floating.size()) { // return if out of bounds or floating string size is greater than remaining string size
     return;
   }
+
+  if (floating.size() == 0 && modifyingLoc == in.size()) { // check valid only if reach the end and all floating letters are used
+    if(validWord(in, dict)) {
+      result.insert(in);
+      return;
+    }
+  }
+
+  if(modifyingLoc == in.size()) { // reach the end but floating letters are not used up
+    return;
+  }
+
+
 
   if (in[modifyingLoc] != '-') { // need not to be changed
     getWords(in, floating, dict, result, modifyingLoc + 1);
@@ -55,7 +66,9 @@ void getWords(std::string &in, std::string &floating, const std::set<std::string
     }
     in[modifyingLoc] = currChar;
     getWords(in, floating, dict, result, modifyingLoc + 1);
-    if (pos != std::string::npos) {
+
+    // backtrack
+    if (pos != std::string::npos) { // put the character back to floating string
       floating.insert(pos, 1, currChar);
     }
     in[modifyingLoc] = '-'; // reset the character
